@@ -1,0 +1,50 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: pallets/flask
+- Local repo: /tmp/bugbash_gen-case__flask__methodview-api-options__logic-algorithm__a89c6691_claude-sonnet-4.6_npoy4gqg/repo  (read & edit files here)
+- Docker container: bugbash-0cf2f530  (test here, repo mounted at /repo)
+
+## Problem Statement
+After upgrading to the latest version of Flask, I'm noticing that my custom OPTIONS handling is being ignored.
+
+I have a REST API where I need to implement custom CORS logic. To do that, I disabled the automatic OPTIONS responses that Flask normally provides (through the app configuration) and wrote my own OPTIONS handler on certain routes. Previously, when I sent an OPTIONS request to one of my routes, my custom handler would run and return the appropriate CORS headers.
+
+Since the upgrade, it seems like Flask is always injecting its own automatic OPTIONS response, completely bypassing my custom handler. The response I get back is a generic one with just an Allow header — none of my custom CORS headers are present.
+
+This is breaking our frontend application because the preflight CORS checks are failing. The browser gets back a response without the Access-Control-Allow-Origin header that my custom handler was supposed to add.
+
+I've double-checked my configuration and it's definitely set to not use the built-in automatic OPTIONS. I even tried setting it explicitly in multiple places. Nothing seems to work — the framework keeps responding to OPTIONS on its own.
+
+I'm wondering if maybe something changed in how the configuration is read, or if there's a new default that's overriding my setting? Could this be related to some WSGI middleware change? I'm running behind gunicorn if that matters.
+
+This is a pretty critical issue for us since it effectively breaks CORS for our entire API. Any endpoint that needs custom OPTIONS handling is affected.
+
+## Setup (if needed)
+```bash
+docker exec bugbash-0cf2f530 bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_gen-case__flask__methodview-api-options__logic-algorithm__a89c6691_claude-sonnet-4.6_npoy4gqg/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-0cf2f530 bash -c "cd /repo && python3 -m pytest tests/test_basic.py::test_provide_automatic_options_method_disable tests/test_basic.py::test_url_mapping tests/test_views.py::test_provide_automatic_options_method_disable -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__flask__methodview-api-options__logic-algorithm__a89c6691_claude-sonnet-4.6_npoy4gqg/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__flask__methodview-api-options__logic-algorithm__a89c6691_claude-sonnet-4.6_npoy4gqg/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-0cf2f530 bash -c "cd /repo && python3 -m pytest tests/test_basic.py::test_provide_automatic_options_method_disable tests/test_basic.py::test_url_mapping tests/test_views.py::test_provide_automatic_options_method_disable -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__flask__methodview-api-options__logic-algorithm__a89c6691_claude-sonnet-4.6_npoy4gqg/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.

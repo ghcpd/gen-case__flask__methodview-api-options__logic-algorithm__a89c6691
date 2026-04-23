@@ -635,7 +635,7 @@ class App(Scaffold):
             if provide_automatic_options is None:
                 provide_automatic_options = (
                     "OPTIONS" not in methods
-                    or self.config["PROVIDE_AUTOMATIC_OPTIONS"]
+                    and self.config["PROVIDE_AUTOMATIC_OPTIONS"]
                 )
 
         if provide_automatic_options:
